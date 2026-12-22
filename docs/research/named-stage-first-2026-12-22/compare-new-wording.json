@@ -1,0 +1,586 @@
+{
+  "reference": "sol",
+  "labels": [
+    "assay",
+    "target",
+    "control_type",
+    "sex",
+    "age",
+    "development_stage",
+    "tissue",
+    "cell_type",
+    "cell_line",
+    "disease",
+    "genotype",
+    "strain",
+    "treatment",
+    "dose",
+    "duration"
+  ],
+  "studies": [
+    "GSE207848",
+    "GSE227004",
+    "GSE239316",
+    "GSE242153",
+    "GSE248515",
+    "GSE253849",
+    "GSE255551",
+    "GSE263427",
+    "GSE267091",
+    "GSE267529",
+    "GSE272373",
+    "GSE290570",
+    "GSE293686",
+    "GSE299877",
+    "GSE312430",
+    "GSE319463"
+  ],
+  "margin": 0.05,
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 0,
+    "ends": [
+      0.05,
+      0.95
+    ]
+  },
+  "arms": {
+    "sol": {
+      "models": {
+        "jev": "openai/gpt-6-luna",
+        "writer": "openai/gpt-6-sol"
+      },
+      "passes": [
+        [
+          {
+            "label": "stage16-new-sol",
+            "meter": "add62b03480f4c4482b3f2ec77647051",
+            "kind_version": "2026.12.2",
+            "store_build": "stage16"
+          },
+          {
+            "label": "stage16-new-sol",
+            "meter": "ed343d1021e84de0b124a4fcb552bce1",
+            "kind_version": "2026.12.2",
+            "store_build": "stage16"
+          }
+        ],
+        [
+          {
+            "label": "stage16-new-sol replicate 2",
+            "meter": "e830ef84246243d299685d7dbb40e6fc",
+            "kind_version": "2026.12.2",
+            "store_build": "stage16"
+          }
+        ]
+      ],
+      "missing": {},
+      "studies": {
+        "GSE207848": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.0286788,
+            0.0713553
+          ],
+          "strict": 0.06666666666666667,
+          "meaning": 0.06666666666666667,
+          "factor_disagreement": 0.0
+        },
+        "GSE227004": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.05859960000000003,
+            0.0308995
+          ],
+          "strict": 0.13333333333333333,
+          "meaning": 0.13333333333333333,
+          "factor_disagreement": 0.0
+        },
+        "GSE239316": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.07841340000000008,
+            0.0357208
+          ],
+          "strict": 0.06666666666666667,
+          "meaning": 0.06666666666666667,
+          "factor_disagreement": 0.0
+        },
+        "GSE242153": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.04984240000000002,
+            0.09590230000000008
+          ],
+          "strict": 0.1688888888888889,
+          "meaning": 0.1688888888888889,
+          "factor_disagreement": 0.0
+        },
+        "GSE248515": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.03176849999999999,
+            0.058189000000000025
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.5
+        },
+        "GSE253849": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.10339920000000008,
+            0.04822720000000003
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.5
+        },
+        "GSE255551": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.0829802,
+            0.04867609999999995
+          ],
+          "strict": 0.06666666666666667,
+          "meaning": 0.022222222222222223,
+          "factor_disagreement": 0.0
+        },
+        "GSE263427": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.054656400000000015,
+            0.027026499999999995
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.0
+        },
+        "GSE267091": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.08275729999999996,
+            0.04643330000000001
+          ],
+          "strict": 0.06086956521739131,
+          "meaning": 0.06086956521739131,
+          "factor_disagreement": 0.0
+        },
+        "GSE267529": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.029987500000000028,
+            0.06745039999999985
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.0
+        },
+        "GSE272373": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.03889520000000001,
+            0.0733549
+          ],
+          "strict": 0.1,
+          "meaning": 0.06666666666666667,
+          "factor_disagreement": 0.0
+        },
+        "GSE290570": {
+          "endings": [
+            "settled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.05150519999999996,
+            0.0802656000000001
+          ],
+          "strict": 0.11578947368421053,
+          "meaning": 0.11578947368421053,
+          "factor_disagreement": 0.0
+        },
+        "GSE293686": {
+          "endings": [
+            "unsettled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.027571399999999996,
+            0.0613035
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.0
+        },
+        "GSE299877": {
+          "endings": [
+            "unsettled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.043791399999999994,
+            0.11100149999999993
+          ],
+          "strict": 0.013333333333333334,
+          "meaning": 0.013333333333333334,
+          "factor_disagreement": 1.0
+        },
+        "GSE312430": {
+          "endings": [
+            "settled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.03126119999999999,
+            0.05941890000000002
+          ],
+          "strict": 0.03333333333333333,
+          "meaning": 0.0,
+          "factor_disagreement": 0.33333333333333337
+        },
+        "GSE319463": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.04339420000000001,
+            0.07590549999999999
+          ],
+          "strict": 0.011111111111111112,
+          "meaning": 0.011111111111111112,
+          "factor_disagreement": 0.0
+        }
+      },
+      "first_cost_usd_per_study": 0.057144756250000005,
+      "factor_disagreement": 0.14583333333333334,
+      "differences": {
+        "presence": 83,
+        "words": 48,
+        "number": 24,
+        "reworded": 20
+      },
+      "strict": {
+        "disagreement": 0.05229118993135012,
+        "excess": 0.0,
+        "excess_interval": [
+          0.0,
+          0.0
+        ],
+        "repeat_disagreement": 0.05229118993135012
+      },
+      "meaning": {
+        "disagreement": 0.04534674548690567,
+        "excess": 0.0,
+        "excess_interval": [
+          0.0,
+          0.0
+        ],
+        "repeat_disagreement": 0.04534674548690567
+      }
+    },
+    "luna": {
+      "models": {
+        "jev": "openai/gpt-6-luna",
+        "writer": "openai/gpt-6-luna"
+      },
+      "passes": [
+        [
+          {
+            "label": "stage16-new-luna",
+            "meter": "52a0cb0823c745849e202f5ca61f6608",
+            "kind_version": "2026.12.2",
+            "store_build": "stage16"
+          }
+        ],
+        [
+          {
+            "label": "stage16-new-luna replicate 2",
+            "meter": "be6041afb02d438ab430c6e4ed01d90f",
+            "kind_version": "2026.12.2",
+            "store_build": "stage16"
+          }
+        ]
+      ],
+      "missing": {},
+      "studies": {
+        "GSE207848": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.005073960000000001,
+            0.0072408850000000025
+          ],
+          "strict": 0.1,
+          "meaning": 0.1,
+          "factor_disagreement": 0.0
+        },
+        "GSE227004": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.004161349999999999,
+            0.005997674999999996
+          ],
+          "strict": 0.1,
+          "meaning": 0.1,
+          "factor_disagreement": 0.0
+        },
+        "GSE239316": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.012224285000000005,
+            0.009345379999999993
+          ],
+          "strict": 0.1,
+          "meaning": 0.1,
+          "factor_disagreement": 0.0
+        },
+        "GSE242153": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.011319800000000001,
+            0.013058734999999997
+          ],
+          "strict": 0.20777777777777778,
+          "meaning": 0.17444444444444446,
+          "factor_disagreement": 0.0
+        },
+        "GSE248515": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.007348989999999999,
+            0.008760909999999995
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.25
+        },
+        "GSE253849": {
+          "endings": [
+            "unsettled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.012288290000000007,
+            0.014456260000000002
+          ],
+          "strict": 0.17727272727272728,
+          "meaning": 0.1106060606060606,
+          "factor_disagreement": 0.25
+        },
+        "GSE255551": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.010354439999999998,
+            0.011821034999999999
+          ],
+          "strict": 0.11574074074074074,
+          "meaning": 0.10925925925925925,
+          "factor_disagreement": 0.0
+        },
+        "GSE263427": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.00490389,
+            0.006290859999999998
+          ],
+          "strict": 0.0,
+          "meaning": 0.0,
+          "factor_disagreement": 0.0
+        },
+        "GSE267091": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.014695909999999994,
+            0.01234873
+          ],
+          "strict": 0.04782608695652174,
+          "meaning": 0.04782608695652174,
+          "factor_disagreement": 0.0
+        },
+        "GSE267529": {
+          "endings": [
+            "unsettled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.009109419999999998,
+            0.010888635000000004
+          ],
+          "strict": 0.06666666666666667,
+          "meaning": 0.06666666666666667,
+          "factor_disagreement": 0.0
+        },
+        "GSE272373": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.00628893,
+            0.00797111
+          ],
+          "strict": 0.17083333333333334,
+          "meaning": 0.1375,
+          "factor_disagreement": 0.0
+        },
+        "GSE290570": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.012622379999999999,
+            0.013433384999999997
+          ],
+          "strict": 0.06666666666666667,
+          "meaning": 0.06666666666666667,
+          "factor_disagreement": 0.0
+        },
+        "GSE293686": {
+          "endings": [
+            "settled",
+            "unsettled"
+          ],
+          "first_cost_usd": [
+            0.004813869999999999,
+            0.006319460000000001
+          ],
+          "strict": 0.05,
+          "meaning": 0.05,
+          "factor_disagreement": 0.0
+        },
+        "GSE299877": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.01283161,
+            0.01487241
+          ],
+          "strict": 0.26,
+          "meaning": 0.25,
+          "factor_disagreement": 0.5
+        },
+        "GSE312430": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.006569110000000001,
+            0.008252259999999997
+          ],
+          "strict": 0.175,
+          "meaning": 0.11666666666666667,
+          "factor_disagreement": 0.16666666666666669
+        },
+        "GSE319463": {
+          "endings": [
+            "settled",
+            "settled"
+          ],
+          "first_cost_usd": [
+            0.005802749999999999,
+            0.007323659999999998
+          ],
+          "strict": 0.23333333333333334,
+          "meaning": 0.23333333333333334,
+          "factor_disagreement": 0.0
+        }
+      },
+      "first_cost_usd_per_study": 0.00933719921875,
+      "factor_disagreement": 0.07291666666666667,
+      "differences": {
+        "words": 589,
+        "presence": 412,
+        "number": 208,
+        "term": 186,
+        "reworded": 181
+      },
+      "strict": {
+        "disagreement": 0.11694483329673547,
+        "excess": 0.06465364336538536,
+        "excess_interval": [
+          0.030725450298176273,
+          0.1017109693425483
+        ],
+        "repeat_disagreement": 0.06646115762892078,
+        "non_inferior": false
+      },
+      "meaning": {
+        "disagreement": 0.10393557403747622,
+        "excess": 0.05858882855057054,
+        "excess_interval": [
+          0.02703865745556249,
+          0.09300159658175963
+        ],
+        "repeat_disagreement": 0.05646115762892079,
+        "non_inferior": false
+      }
+    }
+  },
+  "judge": {
+    "model": "openai/gpt-6-luna",
+    "meter": "fb41c41a648e4b0cbf10446e3ceaf43a",
+    "spent_usd": 0.000747,
+    "first_cost_usd": 0.0014337999999999998
+  }
+}

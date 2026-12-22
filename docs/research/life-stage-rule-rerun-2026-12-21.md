@@ -45,6 +45,8 @@ from 49.3% to 33.3% for `luna`, by a word filter that is only approximate.
 
 - **Some values got worse.** In GSE100021 the text says "old female rats". Both writers gave `old`
   before, as the standard set's own reading does. Both now give `adult`, from an age of 28 months.
+  [A later test](named-stage-first-2026-12-22.md) found that the reading format's own example treats
+  "old" as an age, so whether this is worse is undecided.
 - **Some only lost their quote.** In GSE235532 `sol` quoted "the adult fly brain" for `adult`, and now
   infers `adult` from the ages.
 - **Some values got better.** In GSE112068 `sol` gave "16 weeks gestation" as the stage, and now gives
