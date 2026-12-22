@@ -207,8 +207,9 @@ Two models and code share the work.
    thinking on, reads the records and the papers. It lists the **factors**, the labels that the
    study varied on purpose, with their levels and baseline. It lists every value that each label
    takes, each with a quote. It does not say which sample has which value. An answer that cannot
-   be used is asked for once more. When the text gives an age and names no stage of life, the
-   writer gives the stage that age is for the species, and the claim is `inferred`.
+   be used is asked for once more. A stage of life that the text names is given in its own words.
+   When the text names none and gives an age, the writer gives the stage that age is for the species,
+   and the claim is `inferred`.
 2. **Jev answers every closed question.** It says whether each factor was varied on purpose,
    which level is the baseline, and whether the levels are in order. Then, for each sample, it
    picks the sample's level on each factor and its value on each label, from the writer's lists.
