@@ -80,6 +80,7 @@ from .lists import (
     snake,
 )
 from .reading import BIOSAMPLE_ACCESSION, FORMAT, check_reading
+from .stages import can_mean, stage_at
 
 if TYPE_CHECKING:
     from labdata.ontology import Candidate, OntologyStore, Term
@@ -87,7 +88,7 @@ if TYPE_CHECKING:
 KIND_NAME = name_of(__name__)
 #: Raise it when an instruction, a question, a guide, the answer's shape or a rule of writing the
 #: reading changes.
-KIND_VERSION = "2026.12.2"
+KIND_VERSION = "2026.12.3"
 #: The roles, and the models that fill them unless a pass names others: the writer, and
 #: :data:`.closed.JEV`.
 WRITER_ROLE, JEV_ROLE = "writer", "jev"
@@ -880,6 +881,9 @@ def _read(u: Unit, context: _Context) -> dict[str, Any]:
                 if f"lab_{label}" in picks[g] and picks[g][f"lab_{label}"] is None:
                     unanswered.append(f"{g}: {questions[f'lab_{label}'].about}")
 
+        if "development_stage" not in {f.label for f in kept}:
+            rows[g]["development_stage"] = _stage_by_age(rows[g], taxid, context.ontology, terms)
+
     factors = {}
     for f in covered:
         factor: dict[str, Any] = {
@@ -1118,6 +1122,40 @@ def _value_claim(
         claim["level"] = level
     claim.update(backing.marks())
     claim["p"] = _r(p)
+    return claim
+
+
+def _stage_by_age(
+    row: Mapping[str, Mapping[str, Any]], taxid: str | None, ontology: Ontology, terms: _Terms
+) -> dict[str, Any]:
+    """A sample's stage from its age, or the claim the writer's list gave where the age gives none.
+
+    The writer's claim stays when its passages name a stage that is no general word, such as
+    ``fetal``, and for a cell line, whose age is not its donor's stage. Otherwise the claim is the
+    stage the age is, resting on the age's passages. A passage that names a general stage is listed
+    under ``see`` when it can mean that stage, and under ``against`` when it cannot.
+    """
+    listed, age = dict(row["development_stage"]), row["age"]
+    stage = stage_at(taxid, age.get("value"), age.get("unit"))
+    if stage is None or row["cell_line"].get("text"):
+        return listed
+    agrees = can_mean(listed["text"], stage) if listed.get("quoted") else True
+    if agrees is None:
+        return listed
+    named = listed.get("quoted", [])
+    claim: dict[str, Any] = {"text": stage.name}
+    if (term := _live(ontology, stage.id)) is not None:
+        claim["term"] = term.id
+        terms.snapshots[term.id] = term.snapshot
+    claim["inferred"] = (
+        f"code: an age of {age['text']} is in the {stage.name} stage, "
+        f"which starts at {stage.from_age:g} {stage.unit}s"
+    )
+    if see := [*age.get("quoted", age.get("see", [])), *(named if agrees else [])]:
+        claim["see"] = list(dict.fromkeys(see))
+    if not agrees:
+        claim["against"] = named
+    claim["p"] = age["p"]
     return claim
 
 

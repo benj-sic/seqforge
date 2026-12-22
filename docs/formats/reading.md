@@ -371,7 +371,7 @@ Once the shared claims are applied, every sample must have all 18 labels below. 
 | `species` | The species. Term: NCBI Taxonomy, written `NCBITaxon:9606`. Must be `quoted` or `inferred`. |
 | `sex` | The sex. Term: one of `female`, `male`, `hermaphrodite` and `mixed`. |
 | `age` | The age, with `value` and `unit`. |
-| `development_stage` | The stage of life, such as fetal, larval or adult. Term: the stage list of the species: HsapDv for human, MmusDv for mouse, WBls for *C. elegans*, FBdv for the fruit fly. Any other species, such as the rat, has no stage list and no term. |
+| `development_stage` | The stage of life, such as fetal, larval or young adult. A mouse or a person whose `age` has a `value` is at the stage that MmusDv or HsapDv gives that age, so a mouse of 24 months is a late adult. Term: the stage list of the species: HsapDv for human, MmusDv for mouse, WBls for *C. elegans*, FBdv for the fruit fly. Any other species, such as the rat, has no stage list and no term. |
 | `tissue` | The tissue or organ. Term: UBERON, or WBbt for *C. elegans*. |
 | `cell_type` | The cell type. Term: Cell Ontology (CL). |
 | `cell_line` | The cell line. Term: Cellosaurus. |
@@ -495,7 +495,6 @@ shared:
   control_type:      {na: "A pull-down library, not a background control", p: 0.97}
   species:           {text: Mus musculus, term: "NCBITaxon:10090", quoted: [2], p: 0.99}
   sex:               {text: male, term: male, quoted: [1], p: 0.97}
-  development_stage: {text: adult, inferred: "A mouse of 2 months or more is an adult", see: [3, 4], p: 0.9}
   tissue:            {text: liver, term: "UBERON:0002107", quoted: [1], p: 0.98}
   cell_type:         {na: "Whole tissue, no cell type was isolated", p: 0.9}
   cell_line:         {na: "Tissue taken from the animal", p: 0.99}
@@ -512,17 +511,21 @@ samples:
     biosample_accession: SAMN90000001
     biosample:    {id: B1, inferred: "One chromatin prep per age gave the pull-down and the input", see: [1], p: 0.7}
     age:          {text: 2 months, value: 2, unit: month, level: young, quoted: [3], p: 0.97}
+    development_stage: {text: young adult, term: "MmusDv:0000153", inferred: "code: an age of 2 months is in the young adult stage, which starts at 6 weeks", see: [3], p: 0.97}
   GSM9000002:
     biosample:    {id: B1, inferred: "One chromatin prep per age gave the pull-down and the input", see: [1], p: 0.7}
     age:          {text: 2 months, value: 2, unit: month, level: young, quoted: [3], p: 0.97}
+    development_stage: {text: young adult, term: "MmusDv:0000153", inferred: "code: an age of 2 months is in the young adult stage, which starts at 6 weeks", see: [3], p: 0.97}
     target:       {na: "Input chromatin, no pull-down", p: 0.98}
     control_type: {text: input, quoted: [5], p: 0.98}
   GSM9000003:
     biosample:    {id: B2, inferred: "One chromatin prep per age gave the pull-down and the input", see: [1], p: 0.7}
     age:          {text: 24 months, value: 24, unit: month, level: old, quoted: [4], against: [7], p: 0.9}
+    development_stage: {text: late adult, term: "MmusDv:0000134", inferred: "code: an age of 24 months is in the late adult stage, which starts at 18 months", see: [4], p: 0.9}
   GSM9000004:
     biosample:    {id: B2, inferred: "One chromatin prep per age gave the pull-down and the input", see: [1], p: 0.7}
     age:          {text: 24 months, value: 24, unit: month, level: old, quoted: [4], against: [7], p: 0.9}
+    development_stage: {text: late adult, term: "MmusDv:0000134", inferred: "code: an age of 24 months is in the late adult stage, which starts at 18 months", see: [4], p: 0.9}
     target:       {na: "Input chromatin, no pull-down", p: 0.98}
     control_type: {text: input, quoted: [5], p: 0.98}
 ```

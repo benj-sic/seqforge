@@ -210,7 +210,15 @@ VOCABULARIES = [
     # One text, two species: a mouse's intestine is UBERON's, a worm's is WBbt's.
     SnapshotData("wbbt", "2025-08-19", [SourceTerm("WBbt:0005772", "intestine")]),
     # The mouse's adult stage is named neither "adult" nor "adult stage".
-    SnapshotData("mmusdv", "2025-01-23", [SourceTerm("MmusDv:0000110", "mature stage")]),
+    SnapshotData(
+        "mmusdv",
+        "2025-01-23",
+        [
+            SourceTerm("MmusDv:0000110", "mature stage"),
+            SourceTerm("MmusDv:0000153", "young adult stage"),
+            SourceTerm("MmusDv:0000134", "late adult stage"),
+        ],
+    ),
     SnapshotData("efo", "3.96.0", [SourceTerm("EFO:0008896", "RNA-seq")]),
     SnapshotData("pato", "2026-10-01", [SourceTerm("PATO:0000461", "normal")]),
     SnapshotData(
@@ -283,6 +291,13 @@ LISTS: dict[str, dict[str, Any]] = {
                 }
             ),
             "disease": _values({"text": "healthy", "how": "no disease is named"}),
+            # One word for every sample: right for the old mouse and wrong for the young ones.
+            "development_stage": _values(
+                {
+                    "text": "old",
+                    "quote": _q("GSE10", "Series_title", "Liver of young and old mice"),
+                }
+            ),
             "sex": _values(
                 {"text": "male", "quote": _q("pmid:100", "Methods", "male C57BL/6J mice")}
             ),
@@ -404,7 +419,7 @@ LISTS: dict[str, dict[str, Any]] = {
 }
 
 #: Each sample's value texts, as Jev picks them; a label it has none of is na.
-_YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J")
+_YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J", "old")
 TRUTH = {
     "GSM11": frozenset(_YOUNG),
     "GSM12": frozenset(_YOUNG),
@@ -673,7 +688,7 @@ def test_a_claim_is_quoted_only_from_a_passage_code_found_and_terms_come_from_a_
     assert cited["tissue"]["term"] == "UBERON:0002107"
     assert "term" not in cited["assay"]
     assert reading["ontology_snapshot"] == {
-        "source": "liulab-data ontology store: ncbitaxon-2026-11-22, pato-2026-10-01, "
+        "source": "liulab-data ontology store: mmusdv-2025-01-23, ncbitaxon-2026-11-22, pato-2026-10-01, "
         "uberon-2026-11-05",
         "date": PINNED_ON[0],
     }
@@ -811,6 +826,23 @@ def test_a_term_is_looked_up_in_the_vocabulary_of_each_samples_species(
         "inferred": "the record's taxonomy id, named by NCBI Taxonomy",
         "p": None,
     }
+
+
+def test_a_mouses_stage_is_the_one_its_age_is_whatever_word_the_text_uses(
+    read: Any,
+) -> None:
+    """Contract: a mouse's stage and its id follow from its age, by MmusDv's cutoffs, and the text's
+    own word backs the claim or speaks against it."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE10")
+    young, old = (_claim(reading, g, "development_stage") for g in ("GSM11", "GSM13"))
+    assert (young["text"], young["term"]) == ("young adult", "MmusDv:0000153")
+    assert (old["text"], old["term"]) == ("late adult", "MmusDv:0000134")
+    assert "2 months" in young["inferred"]
+    title = next(n for n, p in reading["passages"].items() if p.get("field") == "Series_title")
+    assert young["against"] == [title]
+    assert title in old["see"]
+    assert "against" not in old
 
 
 @pytest.mark.parametrize(("sample", "accession"), [("GSM11", "SAMN00000011"), ("GSM12", None)])

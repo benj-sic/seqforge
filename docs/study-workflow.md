@@ -207,9 +207,7 @@ Two models and code share the work.
    thinking on, reads the records and the papers. It lists the **factors**, the labels that the
    study varied on purpose, with their levels and baseline. It lists every value that each label
    takes, each with a quote. It does not say which sample has which value. An answer that cannot
-   be used is asked for once more. A stage of life that the text names is given in its own words.
-   When the text names none and gives an age, the writer gives the stage that age is for the species,
-   and the claim is `inferred`.
+   be used is asked for once more. It gives a stage of life only when the text names one.
 2. **Jev answers every closed question.** It says whether each factor was varied on purpose,
    which level is the baseline, and whether the levels are in order. Then, for each sample, it
    picks the sample's level on each factor and its value on each label, from the writer's lists.
@@ -222,6 +220,19 @@ Two models and code share the work.
    A claim is `quoted` only from a found passage that backs it. Otherwise it is `inferred`.
 5. **Code writes the reading.** It drops a factor level that no sample is at, copies each sample's
    BioSample accession, and runs the format check.
+
+For a mouse or a human sample whose age is a number, **code sets the `development_stage` from the age**,
+by the cutoffs of the species' own stage list:
+
+| Species | List | Stages, by the age each starts at |
+| --- | --- | --- |
+| Mouse | [MmusDv](http://purl.obolibrary.org/obo/mmusdv.obo) | juvenile 23 days, young adult 6 weeks, middle aged 10 months, late adult 18 months |
+| Human | [HsapDv](http://purl.obolibrary.org/obo/hsapdv.obo) | child 1 year, juvenile 5 years, young adult 15 years, middle aged 40 years, late adult 60 years |
+
+The claim is `inferred`. A passage that names the stage is listed under `see` when its word can mean that
+stage, and under `against` when it cannot, as when the text calls a mouse of 4 months "old". The text's
+own stage stays in five cases: a more exact word such as "fetal", an age with no number or one that
+spans two stages, a cell line, a study whose factor is the stage itself, and any other species.
 
 A sample's **BioSample accession** is the `SAMN` id that its GEO record links. Code copies it into
 the sample's row as `biosample_accession`, only when the record links exactly one. It is an id,
