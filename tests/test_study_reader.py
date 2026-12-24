@@ -33,7 +33,7 @@ import gateway_kit
 from seqforge.cli import app
 from seqforge.study import bounding, closed, reader
 from seqforge.study.lists import guide_text
-from seqforge.study.reading import check_reading, read_reading
+from seqforge.study.reading import Reading, check_reading, read_reading
 from seqforge.study.relations import relations
 
 runner = CliRunner()
@@ -74,6 +74,8 @@ SERIES = {
     "GSE80": {"Series_title": "Liver of wild type and knockout mice"},
     "GSE90": {"Series_title": "Liver of fed and fasted mice"},
     "GSE100": {"Series_title": "Hepatocytes of chow and fat fed mice"},
+    "GSE110": {"Series_title": "Liver of young and old mice at three ages"},
+    "GSE120": {"Series_title": "Liver of fetal mice and of mice of 3 and 6 months"},
 }
 SAMPLES = {
     "GSE10": {
@@ -119,6 +121,16 @@ SAMPLES = {
     "GSE100": {
         "GSM101": _sample("chow", "liver", "RNA-Seq", "food: chow", "strain: C57BL/6J"),
         "GSM102": _sample("fat", "liver", "RNA-Seq", "food: fat", "strain: C57BL/6J"),
+    },
+    "GSE110": {
+        "GSM111": _sample("liver 1", "liver", "RNA-Seq", "stage: young", "age: 2 months"),
+        "GSM112": _sample("liver 2", "liver", "RNA-Seq", "stage: old", "age: 12 months"),
+        "GSM113": _sample("liver 3", "liver", "RNA-Seq", "stage: old", "age: 24 months"),
+    },
+    "GSE120": {
+        "GSM121": _sample("liver 1", "liver", "RNA-Seq", "age: 3 months"),
+        "GSM122": _sample("liver 2", "liver", "RNA-Seq", "age: 6 months"),
+        "GSM123": _sample("liver 3", "liver", "RNA-Seq", "stage: fetal", "age: 14.5 days"),
     },
 }
 #: The one paper: an abstract, and a full text whose white space differs from the writer's quote.
@@ -215,7 +227,16 @@ VOCABULARIES = [
     # One text, two species: a mouse's intestine is UBERON's, a worm's is WBbt's.
     SnapshotData("wbbt", "2025-08-19", [SourceTerm("WBbt:0005772", "intestine")]),
     # The mouse's adult stage is named neither "adult" nor "adult stage".
-    SnapshotData("mmusdv", "2025-01-23", [SourceTerm("MmusDv:0000110", "mature stage")]),
+    SnapshotData(
+        "mmusdv",
+        "2025-01-23",
+        [
+            SourceTerm("MmusDv:0000110", "mature stage"),
+            SourceTerm("MmusDv:0000153", "young adult stage"),
+            SourceTerm("MmusDv:0000135", "middle aged stage"),
+            SourceTerm("MmusDv:0000134", "late adult stage"),
+        ],
+    ),
     SnapshotData("efo", "3.96.0", [SourceTerm("EFO:0008896", "RNA-seq")]),
     SnapshotData("pato", "2026-10-01", [SourceTerm("PATO:0000461", "normal")]),
     SnapshotData(
@@ -236,6 +257,13 @@ def _q(source: str, field: str, text: str) -> dict[str, str]:
 
 def _values(*values: dict[str, Any]) -> dict[str, Any]:
     return {"values": list(values), "gap": None}
+
+
+def _said_by(sample: str, words: str, **value: Any) -> dict[str, Any]:
+    """A listed value, quoted from one line of a sample's characteristics."""
+    text = words.split(": ")[1]
+    quote = _q(sample, "Sample_characteristics_ch1", words)
+    return {"name": text.replace(" ", "_"), "text": text, "quote": quote, **value}
 
 
 #: What the writer answers for each study.
@@ -288,6 +316,13 @@ LISTS: dict[str, dict[str, Any]] = {
                 }
             ),
             "disease": _values({"text": "healthy", "how": "no disease is named"}),
+            # One word for every sample: right for the old mouse and wrong for the young ones.
+            "development_stage": _values(
+                {
+                    "text": "old",
+                    "quote": _q("GSE10", "Series_title", "Liver of young and old mice"),
+                }
+            ),
             "sex": _values(
                 {"text": "male", "quote": _q("pmid:100", "Methods", "male C57BL/6J mice")}
             ),
@@ -432,10 +467,56 @@ LISTS: dict[str, dict[str, Any]] = {
             "treatment": _values({"text": "treatment::GFP"}),
         },
     },
+    # The stage is a factor beside the age, and its level "old" spans two of MmusDv's stages.
+    "GSE110": {
+        "factors": [
+            {
+                "label": "age",
+                "baseline": "2_months",
+                "levels": [
+                    _said_by("GSM111", "age: 2 months", value=2, unit="months"),
+                    _said_by("GSM112", "age: 12 months", value=12, unit="months"),
+                    _said_by("GSM113", "age: 24 months", value=24, unit="months"),
+                ],
+            },
+            {
+                "label": "development_stage",
+                "baseline": "young",
+                "levels": [
+                    _said_by("GSM111", "stage: young"),
+                    # The writer repeats the label, and the word is still the general "old".
+                    _said_by("GSM112", "stage: old", text="Development stage: old"),
+                ],
+            },
+        ],
+        "labels": {"tissue": _values({"text": "liver"})},
+    },
+    # The stage alone is a factor, and two of its levels are ages in one of MmusDv's stages.
+    "GSE120": {
+        "factors": [
+            {
+                "label": "development_stage",
+                "baseline": "3_months",
+                "levels": [
+                    _said_by("GSM121", "age: 3 months"),
+                    _said_by("GSM122", "age: 6 months"),
+                    _said_by("GSM123", "stage: fetal"),
+                ],
+            }
+        ],
+        "labels": {
+            "tissue": _values({"text": "liver"}),
+            "age": _values(
+                _said_by("GSM121", "age: 3 months", value=3, unit="months"),
+                _said_by("GSM122", "age: 6 months", value=6, unit="months"),
+                _said_by("GSM123", "age: 14.5 days", value=14.5, unit="days"),
+            ),
+        },
+    },
 }
 
 #: Each sample's value texts, as Jev picks them; a label it has none of is na.
-_YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J")
+_YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J", "old")
 _TAGGED = (
     "strain: C57BL/6J",
     "Cell type: hepatocyte",
@@ -465,13 +546,19 @@ TRUTH = {
     "GSM93": frozenset({"fasted", "liver"}),
     "GSM101": frozenset({"food: chow", *_TAGGED}),
     "GSM102": frozenset({"food: fat", *_TAGGED}),
+    "GSM111": frozenset({"young", "2 months", "liver"}),
+    "GSM112": frozenset({"Development stage: old", "12 months", "liver"}),
+    "GSM113": frozenset({"Development stage: old", "24 months", "liver"}),
+    "GSM121": frozenset({"3 months", "liver"}),
+    "GSM122": frozenset({"6 months", "liver"}),
+    "GSM123": frozenset({"fetal", "14.5 days", "liver"}),
 }
 #: Jev's p(yes) that the study varied a factor on purpose, asked plain and then negated, by the
 #: factor's label; any other factor gets 0.9 and 0.1. Jev says yes to both askings about the GSE50
 #: treatment, and exactly 0.5 to the plain asking about the GSE80 genotype.
 VARIED = {"treatment": (0.9, 0.8), "genotype": (0.5, 0.1)}
 #: The level of each factor Jev calls a study's reference.
-BASELINES = ("young", "vehicle", "wild type", "fed", "chow")
+BASELINES = ("young", "vehicle", "wild type", "fed", "chow", "2_months", "3_months")
 #: The samples whose level Jev answers with an option it was not offered, in both askings, and
 #: whose tissue it leaves out. Jev's second asking of a sample holds only its levels, and a reply
 #: with no answer in it is an outage the engine retries, not an answer.
@@ -713,7 +800,7 @@ def test_a_claim_is_quoted_only_from_a_passage_code_found_and_terms_come_from_a_
     assert cited["tissue"]["term"] == "UBERON:0002107"
     assert "term" not in cited["assay"]
     assert reading["ontology_snapshot"] == {
-        "source": "liulab-data ontology store: ncbitaxon-2026-11-22, pato-2026-10-01, "
+        "source": "liulab-data ontology store: mmusdv-2025-01-23, ncbitaxon-2026-11-22, pato-2026-10-01, "
         "uberon-2026-11-05",
         "date": PINNED_ON[0],
     }
@@ -851,6 +938,71 @@ def test_a_term_is_looked_up_in_the_vocabulary_of_each_samples_species(
         "inferred": "the record's taxonomy id, named by NCBI Taxonomy",
         "p": None,
     }
+
+
+def test_a_mouses_stage_is_the_one_its_age_is_whatever_word_the_text_uses(
+    read: Any,
+) -> None:
+    """Contract: a mouse's stage and its id follow from its age, by MmusDv's cutoffs, and the text's
+    own word backs the claim or speaks against it."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE10")
+    young, old = (_claim(reading, g, "development_stage") for g in ("GSM11", "GSM13"))
+    assert (young["text"], young["term"]) == ("young adult", "MmusDv:0000153")
+    assert (old["text"], old["term"]) == ("late adult", "MmusDv:0000134")
+    assert "2 months" in young["inferred"]
+    title = next(n for n, p in reading["passages"].items() if p.get("field") == "Series_title")
+    assert young["against"] == [title]
+    assert title in old["see"]
+    assert "against" not in old
+
+
+def _stages(reading: dict[str, Any]) -> dict[str, tuple[Any, Any, Any]]:
+    """Each sample's level on the factor development_stage, its stage and the stage's id."""
+    claims = {g: _claim(reading, g, "development_stage") for g in reading["samples"]}
+    return {g: (c.get("level"), c["text"], c.get("term")) for g, c in claims.items()}
+
+
+def test_a_stage_that_is_a_factor_beside_the_age_keeps_its_levels_and_takes_the_ages_stage(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: the factor and each sample's level stay in the study's words, so its comparison of
+    young with old stands, while the stage and its id are the age's. One level may span two stages,
+    and the word is listed under ``against`` only on the sample whose age contradicts it."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE110")
+    factor = reading["factors"]["development_stage"]
+    assert (factor["levels"], factor["baseline"]) == (["young", "old"], "young")
+    assert reading["factors"]["age"]["levels"] == ["2_months", "12_months", "24_months"]
+    assert _stages(reading) == {
+        "GSM111": ("young", "young adult", "MmusDv:0000153"),
+        "GSM112": ("old", "middle aged", "MmusDv:0000135"),
+        "GSM113": ("old", "late adult", "MmusDv:0000134"),
+    }
+    middle, late = (_claim(reading, g, "development_stage") for g in ("GSM112", "GSM113"))
+    old = next(n for n, p in reading["passages"].items() if p["quote"] == "stage: old")
+    assert middle["against"] == [old]
+    assert "12 months" in middle["inferred"]
+    assert old in late["see"]
+    assert "against" not in late
+
+
+def test_two_levels_whose_ages_are_in_one_stage_stay_two_levels(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: with the stage alone a factor, mice of 3 and of 6 months are both young adults at
+    two levels, still a contrast, and a level that names an exact stage keeps its own words."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE120")
+    assert list(reading["factors"]) == ["development_stage"]
+    levels = ["3_months", "6_months", "fetal"]
+    assert reading["factors"]["development_stage"]["levels"] == levels
+    stages = _stages(reading)
+    assert stages["GSM121"] == ("3_months", "young adult", "MmusDv:0000153")
+    assert stages["GSM122"] == ("6_months", "young adult", "MmusDv:0000153")
+    assert stages["GSM123"][:2] == ("fetal", "fetal")
+    contrasts = relations(Reading.model_validate(reading))["contrasts"]
+    assert len(contrasts) == 2
 
 
 def test_a_value_does_not_repeat_its_labels_name_and_its_quote_keeps_the_sources_words(

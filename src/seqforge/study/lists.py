@@ -52,6 +52,9 @@ Points of meaning:
 - dose and duration give a value and a unit when one number applies. When none does, such as
   "overnight" or "per side", give the text alone.
 - disease is "healthy" for a sample with no disease and no disease model.
+- development_stage holds only a stage the text names, in the source's own words and with its quote,
+  such as "young", "old", "adult" or "L4 larva". Never work one out from an age: a later step does
+  that. The gap is unknown when no stage is named.
 
 Answer with ONE JSON object:
 {

@@ -207,7 +207,7 @@ Two models and code share the work.
    thinking on, reads the records and the papers. It lists the **factors**, the labels that the
    study varied on purpose, with their levels and baseline. It lists every value that each label
    takes, each with a quote. It does not say which sample has which value. An answer that cannot
-   be used is asked for once more.
+   be used is asked for once more. It gives a stage of life only when the text names one.
 2. **Jev answers every closed question.** It says whether each factor was varied on purpose,
    which level is the baseline, and whether the levels are in order. Then, for each sample, it
    picks the sample's level on each factor and its value on each label, from the writer's lists.
@@ -221,6 +221,25 @@ Two models and code share the work.
 5. **Code writes the reading.** It drops a factor level that no sample is at. It also drops a label's
    own name and colon from the start of a value, so `strain: N2` is written `N2`, while the quote keeps
    the source's words. It copies each sample's BioSample accession and runs the format check.
+
+For a mouse or a human sample whose age is a number, **code sets the `development_stage` from the age**,
+by the cutoffs of the species' own stage list:
+
+| Species | List | Stages, by the age each starts at |
+| --- | --- | --- |
+| Mouse | [MmusDv](http://purl.obolibrary.org/obo/mmusdv.obo) | juvenile 23 days, young adult 6 weeks, middle aged 10 months, late adult 18 months |
+| Human | [HsapDv](http://purl.obolibrary.org/obo/hsapdv.obo) | child 1 year, juvenile 5 years, young adult 15 years, middle aged 40 years, late adult 60 years |
+
+The claim is `inferred`. A passage that names the stage is listed under `see` when its word can mean that
+stage, and under `against` when it cannot, as when the text calls a mouse of 4 months "old". The text's
+own stage stays in four cases: a more exact word such as "fetal", an age with no number or one that
+spans two stages, a cell line, and any other species.
+
+The cutoffs also apply when the stage is itself a factor of the study. The factor, its levels and each
+sample's `level` stay in the study's own words, so the comparison of young with old is kept. Only the
+claim's stage, its term and its backing come from the age, and its `p` is the smaller of the age's and
+the level's. Mice of 3 and of 6 months are then two levels in one stage, young adult, and one level "old"
+can hold middle-aged and late adult mice.
 
 A sample's **BioSample accession** is the `SAMN` id that its GEO record links. Code copies it into
 the sample's row as `biosample_accession`, only when the record links exactly one. It is an id,
