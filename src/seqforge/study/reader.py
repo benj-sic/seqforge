@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import re
 import threading
 from collections import defaultdict
 from collections.abc import Callable, Collection, Mapping
@@ -87,7 +88,7 @@ if TYPE_CHECKING:
 KIND_NAME = name_of(__name__)
 #: Raise it when an instruction, a question, a guide, the answer's shape or a rule of writing the
 #: reading changes.
-KIND_VERSION = "2026.11.10"
+KIND_VERSION = "2026.12.5"
 #: The roles, and the models that fill them unless a pass names others: the writer, and
 #: :data:`.closed.JEV`.
 WRITER_ROLE, JEV_ROLE = "writer", "jev"
@@ -1092,6 +1093,16 @@ def _species(
     return claim
 
 
+def _untagged(label: str, text: str) -> str:
+    """A value's text without its own label's name and a colon before it.
+
+    A record writes its characteristics as ``strain: N2``, and a writer may copy the whole line. The
+    tag is the label and no part of the value. A double colon joins the parts of a construct, so it stays.
+    """
+    tag = r"[\s_-]+".join(map(re.escape, label.split("_")))
+    return re.sub(rf"^\s*{tag}\s*:(?!:)\s*(?=\S)", "", text, flags=re.IGNORECASE)
+
+
 def _value_claim(
     label: str,
     value: Value,
@@ -1104,10 +1115,11 @@ def _value_claim(
 ) -> dict[str, Any]:
     """A sample's claim on one listed value, its term looked up in the vocabulary of its species."""
     rules = label_row(label)
-    claim: dict[str, Any] = {"text": value.text}
+    text = _untagged(label, value.text)
+    claim: dict[str, Any] = {"text": text}
     term = terms.by_text.get((label, value.text, vocabulary(label, taxid)))
-    if value.text.strip().lower() in rules.words:
-        term = value.text.strip().lower()
+    if text.strip().lower() in rules.words:
+        term = text.strip().lower()
     if term:
         claim["term"] = term
     if rules.number and value.value is not None:
