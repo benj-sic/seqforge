@@ -73,6 +73,7 @@ SERIES = {
     "GSE70": {"Series_title": "Intestine of a mouse and a worm"},
     "GSE80": {"Series_title": "Liver of wild type and knockout mice"},
     "GSE90": {"Series_title": "Liver of fed and fasted mice"},
+    "GSE100": {"Series_title": "Hepatocytes of chow and fat fed mice"},
     "GSE110": {"Series_title": "Liver of young and old mice at three ages"},
     "GSE120": {"Series_title": "Liver of fetal mice and of mice of 3 and 6 months"},
 }
@@ -116,6 +117,10 @@ SAMPLES = {
         "GSM91": _sample("liver fed", "liver", "RNA-Seq", "diet: fed"),
         "GSM92": _sample("liver fasted 1", "liver", "RNA-Seq", "diet: fasted"),
         "GSM93": _sample("liver fasted 2", "liver", "RNA-Seq", "diet: fasted"),
+    },
+    "GSE100": {
+        "GSM101": _sample("chow", "liver", "RNA-Seq", "food: chow", "strain: C57BL/6J"),
+        "GSM102": _sample("fat", "liver", "RNA-Seq", "food: fat", "strain: C57BL/6J"),
     },
     "GSE110": {
         "GSM111": _sample("liver 1", "liver", "RNA-Seq", "stage: young", "age: 2 months"),
@@ -436,6 +441,32 @@ LISTS: dict[str, dict[str, Any]] = {
         ],
         "labels": {"tissue": _values({"text": "liver"})},
     },
+    # The writer copies the tag of a characteristics line into the value.
+    "GSE100": {
+        "factors": [
+            {
+                "label": "food",
+                "baseline": "chow",
+                "levels": [
+                    {"name": "chow", "text": "food: chow"},
+                    {"name": "fat", "text": "food: fat"},
+                ],
+            }
+        ],
+        "labels": {
+            "strain": _values(
+                {
+                    "text": "strain: C57BL/6J",
+                    "quote": _q("GSM101", "Sample_characteristics_ch1", "strain: C57BL/6J"),
+                }
+            ),
+            "cell_type": _values({"text": "Cell type: hepatocyte"}),
+            "sex": _values({"text": "sex: male"}),
+            # Another label's name, and a gene's name before a double colon, say something.
+            "genotype": _values({"text": "strain: ob/ob"}),
+            "treatment": _values({"text": "treatment::GFP"}),
+        },
+    },
     # The stage is a factor beside the age, and its level "old" spans two of MmusDv's stages.
     "GSE110": {
         "factors": [
@@ -453,7 +484,8 @@ LISTS: dict[str, dict[str, Any]] = {
                 "baseline": "young",
                 "levels": [
                     _said_by("GSM111", "stage: young"),
-                    _said_by("GSM112", "stage: old"),
+                    # The writer repeats the label, and the word is still the general "old".
+                    _said_by("GSM112", "stage: old", text="Development stage: old"),
                 ],
             },
         ],
@@ -485,6 +517,13 @@ LISTS: dict[str, dict[str, Any]] = {
 
 #: Each sample's value texts, as Jev picks them; a label it has none of is na.
 _YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J", "old")
+_TAGGED = (
+    "strain: C57BL/6J",
+    "Cell type: hepatocyte",
+    "sex: male",
+    "strain: ob/ob",
+    "treatment::GFP",
+)
 TRUTH = {
     "GSM11": frozenset(_YOUNG),
     "GSM12": frozenset(_YOUNG),
@@ -505,9 +544,11 @@ TRUTH = {
     "GSM91": frozenset({"fed", "liver"}),
     "GSM92": frozenset({"fasted", "liver"}),
     "GSM93": frozenset({"fasted", "liver"}),
+    "GSM101": frozenset({"food: chow", *_TAGGED}),
+    "GSM102": frozenset({"food: fat", *_TAGGED}),
     "GSM111": frozenset({"young", "2 months", "liver"}),
-    "GSM112": frozenset({"old", "12 months", "liver"}),
-    "GSM113": frozenset({"old", "24 months", "liver"}),
+    "GSM112": frozenset({"Development stage: old", "12 months", "liver"}),
+    "GSM113": frozenset({"Development stage: old", "24 months", "liver"}),
     "GSM121": frozenset({"3 months", "liver"}),
     "GSM122": frozenset({"6 months", "liver"}),
     "GSM123": frozenset({"fetal", "14.5 days", "liver"}),
@@ -517,7 +558,7 @@ TRUTH = {
 #: treatment, and exactly 0.5 to the plain asking about the GSE80 genotype.
 VARIED = {"treatment": (0.9, 0.8), "genotype": (0.5, 0.1)}
 #: The level of each factor Jev calls a study's reference.
-BASELINES = ("young", "vehicle", "wild type", "fed", "2_months", "3_months")
+BASELINES = ("young", "vehicle", "wild type", "fed", "chow", "2_months", "3_months")
 #: The samples whose level Jev answers with an option it was not offered, in both askings, and
 #: whose tissue it leaves out. Jev's second asking of a sample holds only its levels, and a reply
 #: with no answer in it is an outage the engine retries, not an answer.
@@ -962,6 +1003,28 @@ def test_two_levels_whose_ages_are_in_one_stage_stay_two_levels(
     assert stages["GSM123"][:2] == ("fetal", "fetal")
     contrasts = relations(Reading.model_validate(reading))["contrasts"]
     assert len(contrasts) == 2
+
+
+def test_a_value_does_not_repeat_its_labels_name_and_its_quote_keeps_the_sources_words(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: a label's own name and colon before a value is the record's tag and no part of the
+    value, for a label and for a factor. Any other words before a colon stay."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE100")
+    labels = ("strain", "cell_type", "sex", "genotype", "treatment", "food")
+    assert {label: _claim(reading, "GSM101", label)["text"] for label in labels} == {
+        "strain": "C57BL/6J",
+        "cell_type": "hepatocyte",
+        "sex": "male",
+        "genotype": "strain: ob/ob",
+        "treatment": "treatment::GFP",
+        "food": "chow",
+    }
+    assert _claim(reading, "GSM101", "sex")["term"] == "male"
+    assert _claim(reading, "GSM102", "food")["level"] == "fat"
+    (quoted,) = _claim(reading, "GSM101", "strain")["quoted"]
+    assert reading["passages"][quoted]["quote"] == "strain: C57BL/6J"
 
 
 @pytest.mark.parametrize(("sample", "accession"), [("GSM11", "SAMN00000011"), ("GSM12", None)])

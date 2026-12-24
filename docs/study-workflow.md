@@ -218,8 +218,9 @@ Two models and code share the work.
    character. A quote from a paper must be in the paper once each run of spaces and line breaks is
    one space. Jev then judges whether each found passage backs its claim, or speaks against it.
    A claim is `quoted` only from a found passage that backs it. Otherwise it is `inferred`.
-5. **Code writes the reading.** It drops a factor level that no sample is at, copies each sample's
-   BioSample accession, and runs the format check.
+5. **Code writes the reading.** It drops a factor level that no sample is at. It also drops a label's
+   own name and colon from the start of a value, so `strain: N2` is written `N2`, while the quote keeps
+   the source's words. It copies each sample's BioSample accession and runs the format check.
 
 For a mouse or a human sample whose age is a number, **code sets the `development_stage` from the age**,
 by the cutoffs of the species' own stage list:
