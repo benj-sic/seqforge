@@ -8,6 +8,7 @@ term's names and not its ages. No other species has a row here: its stage is wha
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -71,6 +72,11 @@ _MEANS = {
 #: Nouns a general word may stand before without saying more, as in "adult animals".
 _NOUNS = ("stage", "mouse", "mice", "animal", "animals")
 
+#: An age written out, with its brackets, as in "old (24 months)". It names no stage.
+_AGE = re.compile(
+    rf"\(?\b\d+(\.\d+)?(\s*[-–]\s*\d+(\.\d+)?)?[\s-]*({'|'.join(_DAYS)})s?\b([\s-]*old\b)?\)?"
+)
+
 
 def stage_at(taxid: str | None, value: Any, unit: str | None) -> Stage | None:
     """The stage of an age, or ``None``.
@@ -92,8 +98,13 @@ def stage_at(taxid: str | None, value: Any, unit: str | None) -> Stage | None:
 
 
 def can_mean(text: str, stage: Stage) -> bool | None:
-    """Whether a stage's words can mean ``stage``; ``None`` for words that are no general one."""
-    word = text.strip().lower()
+    """Whether a stage's words can mean ``stage``; ``None`` for words that are no general one.
+
+    An age among the words is passed over, and words that are only an age contradict no stage.
+    """
+    word = " ".join(_AGE.sub(" ", text.lower()).split())
+    if not word and text.strip():
+        return True
     for noun in _NOUNS:
         word = word.removesuffix(f" {noun}")
     means = _MEANS.get(word)

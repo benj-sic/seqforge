@@ -55,3 +55,22 @@ def test_a_general_word_can_mean_some_stages_and_an_exact_one_is_left_to_the_tex
         False,
         None,
     ]
+
+
+def test_an_age_beside_or_in_place_of_a_stages_word_does_not_make_the_word_an_exact_one() -> None:
+    """Contract: an age names no stage, so it hides no general word and contradicts nothing, and an
+    exact stage stays exact with a number in it."""
+    late = stage_at(MOUSE, 24, "months")
+    assert late is not None
+    said = {
+        "24 months": True,
+        "22-24-month-old": True,
+        "old (24 months)": True,
+        "young (3 months old)": False,
+        "young (3 months) mice": False,
+        "3 month old adult mice": True,
+        "14.5 days post coitum": None,
+        "E14.5": None,
+        "Theiler stage 20": None,
+    }
+    assert {words: can_mean(words, late) for words in said} == said

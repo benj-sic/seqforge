@@ -447,7 +447,10 @@ The rules for a factor:
   `"0"`.
 - At least one sample is at each level in `levels`.
 - A sample's claim on the factor's label names its level in `level`, with one of the names in
-  `levels`. Two samples with different `text` and the same `level` are at the same level.
+  `levels`. Two samples with different `text` and the same `level` are at the same level. Two samples
+  with the same `text` and different `level` are at different levels. So when `development_stage` is a
+  factor, the `level` is the study's own word, such as `old`, and the `text` is the stage of the age,
+  such as `late adult`.
 - A claim with no `level` on a factor's label means that the factor does not cover that sample. An
   example is a study that varied the genotype among its RNA-Seq samples only.
 - When the claim under `shared` names a level, a row's claim that replaces it names a level too. A

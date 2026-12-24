@@ -88,7 +88,7 @@ if TYPE_CHECKING:
 KIND_NAME = name_of(__name__)
 #: Raise it when an instruction, a question, a guide, the answer's shape or a rule of writing the
 #: reading changes.
-KIND_VERSION = "2026.12.3"
+KIND_VERSION = "2026.12.4"
 #: The roles, and the models that fill them unless a pass names others: the writer, and
 #: :data:`.closed.JEV`.
 WRITER_ROLE, JEV_ROLE = "writer", "jev"
@@ -881,8 +881,7 @@ def _read(u: Unit, context: _Context) -> dict[str, Any]:
                 if f"lab_{label}" in picks[g] and picks[g][f"lab_{label}"] is None:
                     unanswered.append(f"{g}: {questions[f'lab_{label}'].about}")
 
-        if "development_stage" not in {f.label for f in kept}:
-            rows[g]["development_stage"] = _stage_by_age(rows[g], taxid, context.ontology, terms)
+        rows[g]["development_stage"] = _stage_by_age(rows[g], taxid, context.ontology, terms)
 
     factors = {}
     for f in covered:
@@ -1134,6 +1133,10 @@ def _stage_by_age(
     ``fetal``, and for a cell line, whose age is not its donor's stage. Otherwise the claim is the
     stage the age is, resting on the age's passages. A passage that names a general stage is listed
     under ``see`` when it can mean that stage, and under ``against`` when it cannot.
+
+    Where the stage is a factor, the claim keeps its level, which is the study's own word: levels in
+    one stage stay apart, and a level may span two stages. Its ``p`` is then the smaller of the age's
+    and the level's, since the claim says both.
     """
     listed, age = dict(row["development_stage"]), row["age"]
     stage = stage_at(taxid, age.get("value"), age.get("unit"))
@@ -1147,6 +1150,8 @@ def _stage_by_age(
     if (term := _live(ontology, stage.id)) is not None:
         claim["term"] = term.id
         terms.snapshots[term.id] = term.snapshot
+    if "level" in listed:
+        claim["level"] = listed["level"]
     claim["inferred"] = (
         f"code: an age of {age['text']} is in the {stage.name} stage, "
         f"which starts at {stage.from_age:g} {stage.unit}s"
@@ -1155,7 +1160,7 @@ def _stage_by_age(
         claim["see"] = list(dict.fromkeys(see))
     if not agrees:
         claim["against"] = named
-    claim["p"] = age["p"]
+    claim["p"] = min(age["p"], listed["p"]) if "level" in listed else age["p"]
     return claim
 
 
