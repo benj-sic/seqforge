@@ -73,6 +73,7 @@ SERIES = {
     "GSE70": {"Series_title": "Intestine of a mouse and a worm"},
     "GSE80": {"Series_title": "Liver of wild type and knockout mice"},
     "GSE90": {"Series_title": "Liver of fed and fasted mice"},
+    "GSE100": {"Series_title": "Hepatocytes of chow and fat fed mice"},
 }
 SAMPLES = {
     "GSE10": {
@@ -114,6 +115,10 @@ SAMPLES = {
         "GSM91": _sample("liver fed", "liver", "RNA-Seq", "diet: fed"),
         "GSM92": _sample("liver fasted 1", "liver", "RNA-Seq", "diet: fasted"),
         "GSM93": _sample("liver fasted 2", "liver", "RNA-Seq", "diet: fasted"),
+    },
+    "GSE100": {
+        "GSM101": _sample("chow", "liver", "RNA-Seq", "food: chow", "strain: C57BL/6J"),
+        "GSM102": _sample("fat", "liver", "RNA-Seq", "food: fat", "strain: C57BL/6J"),
     },
 }
 #: The one paper: an abstract, and a full text whose white space differs from the writer's quote.
@@ -401,10 +406,43 @@ LISTS: dict[str, dict[str, Any]] = {
         ],
         "labels": {"tissue": _values({"text": "liver"})},
     },
+    # The writer copies the tag of a characteristics line into the value.
+    "GSE100": {
+        "factors": [
+            {
+                "label": "food",
+                "baseline": "chow",
+                "levels": [
+                    {"name": "chow", "text": "food: chow"},
+                    {"name": "fat", "text": "food: fat"},
+                ],
+            }
+        ],
+        "labels": {
+            "strain": _values(
+                {
+                    "text": "strain: C57BL/6J",
+                    "quote": _q("GSM101", "Sample_characteristics_ch1", "strain: C57BL/6J"),
+                }
+            ),
+            "cell_type": _values({"text": "Cell type: hepatocyte"}),
+            "sex": _values({"text": "sex: male"}),
+            # Another label's name, and a gene's name before a double colon, say something.
+            "genotype": _values({"text": "strain: ob/ob"}),
+            "treatment": _values({"text": "treatment::GFP"}),
+        },
+    },
 }
 
 #: Each sample's value texts, as Jev picks them; a label it has none of is na.
 _YOUNG = ("2 months", "RNA-Seq", "liver", "healthy", "male", "C57BL/6J")
+_TAGGED = (
+    "strain: C57BL/6J",
+    "Cell type: hepatocyte",
+    "sex: male",
+    "strain: ob/ob",
+    "treatment::GFP",
+)
 TRUTH = {
     "GSM11": frozenset(_YOUNG),
     "GSM12": frozenset(_YOUNG),
@@ -425,13 +463,15 @@ TRUTH = {
     "GSM91": frozenset({"fed", "liver"}),
     "GSM92": frozenset({"fasted", "liver"}),
     "GSM93": frozenset({"fasted", "liver"}),
+    "GSM101": frozenset({"food: chow", *_TAGGED}),
+    "GSM102": frozenset({"food: fat", *_TAGGED}),
 }
 #: Jev's p(yes) that the study varied a factor on purpose, asked plain and then negated, by the
 #: factor's label; any other factor gets 0.9 and 0.1. Jev says yes to both askings about the GSE50
 #: treatment, and exactly 0.5 to the plain asking about the GSE80 genotype.
 VARIED = {"treatment": (0.9, 0.8), "genotype": (0.5, 0.1)}
 #: The level of each factor Jev calls a study's reference.
-BASELINES = ("young", "vehicle", "wild type", "fed")
+BASELINES = ("young", "vehicle", "wild type", "fed", "chow")
 #: The samples whose level Jev answers with an option it was not offered, in both askings, and
 #: whose tissue it leaves out. Jev's second asking of a sample holds only its levels, and a reply
 #: with no answer in it is an outage the engine retries, not an answer.
@@ -811,6 +851,28 @@ def test_a_term_is_looked_up_in_the_vocabulary_of_each_samples_species(
         "inferred": "the record's taxonomy id, named by NCBI Taxonomy",
         "p": None,
     }
+
+
+def test_a_value_does_not_repeat_its_labels_name_and_its_quote_keeps_the_sources_words(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: a label's own name and colon before a value is the record's tag and no part of the
+    value, for a label and for a factor. Any other words before a colon stay."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE100")
+    labels = ("strain", "cell_type", "sex", "genotype", "treatment", "food")
+    assert {label: _claim(reading, "GSM101", label)["text"] for label in labels} == {
+        "strain": "C57BL/6J",
+        "cell_type": "hepatocyte",
+        "sex": "male",
+        "genotype": "strain: ob/ob",
+        "treatment": "treatment::GFP",
+        "food": "chow",
+    }
+    assert _claim(reading, "GSM101", "sex")["term"] == "male"
+    assert _claim(reading, "GSM102", "food")["level"] == "fat"
+    (quoted,) = _claim(reading, "GSM101", "strain")["quoted"]
+    assert reading["passages"][quoted]["quote"] == "strain: C57BL/6J"
 
 
 @pytest.mark.parametrize(("sample", "accession"), [("GSM11", "SAMN00000011"), ("GSM12", None)])

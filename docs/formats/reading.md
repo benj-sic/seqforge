@@ -248,7 +248,7 @@ the model is. In the short example, the `dose` entry of `GSM3056966` is one clai
 
 | Field | Holds |
 | --- | --- |
-| `text` | The value, in the source's own words. |
+| `text` | The value, in the source's own words, without the label's name before it: `N2` and not `strain: N2`. |
 | `term` | An ontology id for the value, such as `UBERON:0002107`. Written only when the match is clear. On `treatment` only, a list of ids when one sample got several compounds. |
 | `value` | For an age, a dose, a duration or a label of the study's own: the number, or a range written `[low, high]`. YAML reads `1.7e12` as text, so write `1.7e+12`. |
 | `unit` | The unit of `value`, as a short text such as `month`, `day`, `hour` or `ug/ml`. |
