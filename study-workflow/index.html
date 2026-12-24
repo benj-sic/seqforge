@@ -2008,7 +2008,7 @@ supplementary file of GEO or of a paper. A label that only such a file gives is 
    thinking on, reads the records and the papers. It lists the <strong>factors</strong>, the labels that the
    study varied on purpose, with their levels and baseline. It lists every value that each label
    takes, each with a quote. It does not say which sample has which value. An answer that cannot
-   be used is asked for once more.</li>
+   be used is asked for once more. It gives a stage of life only when the text names one.</li>
 <li><strong>Jev answers every closed question.</strong> It says whether each factor was varied on purpose,
    which level is the baseline, and whether the levels are in order. Then, for each sample, it
    picks the sample's level on each factor and its value on each label, from the writer's lists.</li>
@@ -2023,6 +2023,38 @@ supplementary file of GEO or of a paper. A label that only such a file gives is 
    own name and colon from the start of a value, so <code>strain: N2</code> is written <code>N2</code>, while the quote keeps
    the source's words. It copies each sample's BioSample accession and runs the format check.</li>
 </ol>
+<p>For a mouse or a human sample whose age is a number, <strong>code sets the <code>development_stage</code> from the age</strong>,
+by the cutoffs of the species' own stage list:</p>
+<table>
+<thead>
+<tr>
+<th>Species</th>
+<th>List</th>
+<th>Stages, by the age each starts at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mouse</td>
+<td><a href="http://purl.obolibrary.org/obo/mmusdv.obo">MmusDv</a></td>
+<td>juvenile 23 days, young adult 6 weeks, middle aged 10 months, late adult 18 months</td>
+</tr>
+<tr>
+<td>Human</td>
+<td><a href="http://purl.obolibrary.org/obo/hsapdv.obo">HsapDv</a></td>
+<td>child 1 year, juvenile 5 years, young adult 15 years, middle aged 40 years, late adult 60 years</td>
+</tr>
+</tbody>
+</table>
+<p>The claim is <code>inferred</code>. A passage that names the stage is listed under <code>see</code> when its word can mean that
+stage, and under <code>against</code> when it cannot, as when the text calls a mouse of 4 months "old". The text's
+own stage stays in four cases: a more exact word such as "fetal", an age with no number or one that
+spans two stages, a cell line, and any other species.</p>
+<p>The cutoffs also apply when the stage is itself a factor of the study. The factor, its levels and each
+sample's <code>level</code> stay in the study's own words, so the comparison of young with old is kept. Only the
+claim's stage, its term and its backing come from the age, and its <code>p</code> is the smaller of the age's and
+the level's. Mice of 3 and of 6 months are then two levels in one stage, young adult, and one level "old"
+can hold middle-aged and late adult mice.</p>
 <p>A sample's <strong>BioSample accession</strong> is the <code>SAMN</code> id that its GEO record links. Code copies it into
 the sample's row as <code>biosample_accession</code>, only when the record links exactly one. It is an id,
 not a claim. A compile joins a reading into its sample table by this id.</p>
