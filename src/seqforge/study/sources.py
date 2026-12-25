@@ -313,6 +313,10 @@ def find_quote(quote: Mapping[str, Any] | None, sources: Mapping[str, Any]) -> F
     character: in the named record, or in every sample for ``each_sample``. The passage then lists
     every sample record that holds it in that field. A paper quote is found anywhere in the named
     paper once each run of white space is one space, and its section is where it was found.
+
+    A record quote may be cited at the wrong place: as every sample's when only some hold it, as the
+    Series's in a field of its samples, or under another field's name. Its passage then names the
+    records and the field that do hold the words, which are still matched character for character.
     """
     if not quote:
         return None
@@ -327,10 +331,10 @@ def find_quote(quote: Mapping[str, Any] | None, sources: Mapping[str, Any]) -> F
     if source == EACH_SAMPLE:
         if samples and len(holders) == len(samples):
             return Found({"record": EACH_SAMPLE, "field": field, "quote": text})
-        return None
+        return _held_by(holders, field, text)
     if source in samples:
         if source not in holders:
-            return None
+            return _in_another_field(samples[source], source, text)
         if len(holders) == len(samples) and len(samples) > 1:
             return Found({"record": EACH_SAMPLE, "field": field, "quote": text})
         record: str | list[str] = holders if len(holders) > 1 else source
@@ -339,6 +343,26 @@ def find_quote(quote: Mapping[str, Any] | None, sources: Mapping[str, Any]) -> F
         holds = series["held"] and any(text in v for v in series["fields"].get(field, []))
         if series["id"] == source and holds:
             return Found({"record": source, "field": field, "quote": text})
+        if series["id"] == source and series["held"]:
+            return _held_by(holders, field, text) or _in_another_field(
+                series["fields"], source, text
+            )
+    return None
+
+
+def _held_by(holders: list[str], field: str, text: str) -> Found | None:
+    """The passage of the samples whose ``field`` holds ``text``; ``None`` when none does."""
+    if not holders:
+        return None
+    record: str | list[str] = holders if len(holders) > 1 else holders[0]
+    return Found({"record": record, "field": field, "quote": text})
+
+
+def _in_another_field(fields: Mapping[str, list[str]], record: str, text: str) -> Found | None:
+    """The passage of the first field of ``record`` that holds ``text``; ``None`` when none does."""
+    for field, values in fields.items():
+        if any(text in v for v in values):
+            return Found({"record": record, "field": field, "quote": text})
     return None
 
 

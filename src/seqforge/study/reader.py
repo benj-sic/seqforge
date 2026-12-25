@@ -89,7 +89,7 @@ if TYPE_CHECKING:
 KIND_NAME = name_of(__name__)
 #: Raise it when an instruction, a question, a guide, the answer's shape or a rule of writing the
 #: reading changes.
-KIND_VERSION = "2026.12.6"
+KIND_VERSION = "2026.12.7"
 #: The roles, and the models that fill them unless a pass names others: the writer, and
 #: :data:`.closed.JEV`.
 WRITER_ROLE, JEV_ROLE = "writer", "jev"
@@ -125,6 +125,8 @@ ANSWER_SCHEMA: dict[str, Any] = {
 
 #: The option a choice offers for a label that does not apply.
 _NA = "na"
+#: What a writer writes as a value when it means a gap, folded to lower case.
+_GAP_WORDS = frozenset({_NA, "n/a", "unknown"})
 #: Where each library's material came from, asked once of every study.
 _DONOR = Choice(
     "donor",
@@ -259,7 +261,9 @@ def _tidy(lists: Lists, samples: set[str]) -> _Lists:
 
 
 def _says(value: Value) -> bool:
-    return bool(value.text.strip()) or value.value is not None
+    """Whether a listed value says something: a text that is no gap's word, or a number."""
+    text = value.text.strip().lower()
+    return bool(text and text not in _GAP_WORDS) or value.value is not None
 
 
 def _said(value: Value) -> Value:
@@ -1121,8 +1125,9 @@ def _value_claim(
     text = _untagged(label, value.text)
     claim: dict[str, Any] = {"text": text}
     term = terms.by_text.get((label, value.text, vocabulary(label, taxid)))
-    if text.strip().lower() in rules.words:
-        term = text.strip().lower()
+    folded = text.strip().lower()
+    if word := next((w for w in rules.words if folded in (w, f"{w}s")), None):
+        term = word
     if term:
         claim["term"] = term
     if rules.number and value.value is not None:

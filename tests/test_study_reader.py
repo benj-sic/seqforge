@@ -19,7 +19,7 @@ import time
 import types
 from collections.abc import Iterable, Iterator
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import pytest
 import yaml
@@ -74,6 +74,7 @@ SERIES = {
     "GSE80": {"Series_title": "Liver of wild type and knockout mice"},
     "GSE90": {"Series_title": "Liver of fed and fasted mice"},
     "GSE100": {"Series_title": "Hepatocytes of chow and fat fed mice"},
+    "GSE130": {"Series_title": "Muscle of fed and fasted mice"},
     "GSE110": {"Series_title": "Liver of young and old mice at three ages"},
     "GSE120": {"Series_title": "Liver of fetal mice and of mice of 3 and 6 months"},
 }
@@ -121,6 +122,10 @@ SAMPLES = {
     "GSE100": {
         "GSM101": _sample("chow", "liver", "RNA-Seq", "food: chow", "strain: C57BL/6J"),
         "GSM102": _sample("fat", "liver", "RNA-Seq", "food: fat", "strain: C57BL/6J"),
+    },
+    "GSE130": {
+        "GSM131": _sample("fed mouse", "liver", "RNA-Seq", "diet: fed", "strain: C57BL/6J"),
+        "GSM132": _sample("fasted mouse", "liver", "RNA-Seq", "diet: fasted"),
     },
     "GSE110": {
         "GSM111": _sample("liver 1", "liver", "RNA-Seq", "stage: young", "age: 2 months"),
@@ -467,6 +472,29 @@ LISTS: dict[str, dict[str, Any]] = {
             "treatment": _values({"text": "treatment::GFP"}),
         },
     },
+    # The writer misplaces quotes, writes a gap's word as a value, and gives a sex in the plural.
+    "GSE130": {
+        "factors": [],
+        "labels": {
+            "tissue": _values({"text": "liver"}),
+            "strain": _values(
+                {
+                    "text": "C57BL/6J",
+                    "quote": _q("each_sample", "Sample_characteristics_ch1", "strain: C57BL/6J"),
+                }
+            ),
+            "treatment": _values(
+                {"text": "fasted", "quote": _q("GSM132", "title", "fasted mouse")},
+                {"text": "fed", "quote": _q("GSE130", "Sample_characteristics_ch1", "diet: fed")},
+            ),
+            "genotype": _values(
+                {"text": "wild type", "quote": _q("GSM131", "Sample_title", "wild type mouse")}
+            ),
+            "sex": _values({"text": "Females"}),
+            "control_type": _values({"text": "na"}),
+            "disease": _values({"text": "Unknown"}, {"text": "healthy"}),
+        },
+    },
     # The stage is a factor beside the age, and its level "old" spans two of MmusDv's stages.
     "GSE110": {
         "factors": [
@@ -546,6 +574,8 @@ TRUTH = {
     "GSM93": frozenset({"fasted", "liver"}),
     "GSM101": frozenset({"food: chow", *_TAGGED}),
     "GSM102": frozenset({"food: fat", *_TAGGED}),
+    "GSM131": frozenset({"liver", "C57BL/6J", "fed", "wild type", "Females", "na", "Unknown"}),
+    "GSM132": frozenset({"liver", "C57BL/6J", "fasted", "wild type", "Females", "na", "Unknown"}),
     "GSM111": frozenset({"young", "2 months", "liver"}),
     "GSM112": frozenset({"Development stage: old", "12 months", "liver"}),
     "GSM113": frozenset({"Development stage: old", "24 months", "liver"}),
@@ -1025,6 +1055,45 @@ def test_a_value_does_not_repeat_its_labels_name_and_its_quote_keeps_the_sources
     assert _claim(reading, "GSM102", "food")["level"] == "fat"
     (quoted,) = _claim(reading, "GSM101", "strain")["quoted"]
     assert reading["passages"][quoted]["quote"] == "strain: C57BL/6J"
+
+
+def test_a_quote_cited_at_the_wrong_place_is_passed_on_from_where_its_words_are(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: words a record holds are cited from the records and the field that hold them, when
+    the writer names every sample, the Series or another field. Words no record holds are not cited."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE130")
+
+    def cited(sample: str, label: str) -> dict[str, Any]:
+        (n,) = _claim(reading, sample, label)["quoted"]
+        return cast(dict[str, Any], reading["passages"][n])
+
+    chars = "Sample_characteristics_ch1"
+    strain = {"record": "GSM131", "field": chars, "quote": "strain: C57BL/6J"}
+    assert cited("GSM131", "strain") == strain
+    fasted = {"record": "GSM132", "field": "Sample_title", "quote": "fasted mouse"}
+    assert cited("GSM132", "treatment") == fasted
+    fed = {"record": "GSM131", "field": chars, "quote": "diet: fed"}
+    assert cited("GSM131", "treatment") == fed
+    genotype = _claim(reading, "GSM131", "genotype")
+    assert "quoted" not in genotype
+    assert "see" not in genotype
+
+
+def test_a_gaps_word_is_no_value_and_a_plural_sex_has_the_formats_term(
+    read: tuple[Path, dict[str, Any], FakeGateway],
+) -> None:
+    """Contract: a listed value that only says na or unknown is a gap, not a text, and a sex written
+    in the plural or in capitals takes the format's word as its term and keeps its own text."""
+    set_dir, _, _ = read
+    reading = _reading(set_dir, "GSE130")
+    for label in ("control_type", "disease"):
+        claim = _claim(reading, "GSM131", label)
+        assert "text" not in claim
+        assert "na" in claim
+    sex = _claim(reading, "GSM131", "sex")
+    assert (sex["text"], sex["term"]) == ("Females", "female")
 
 
 @pytest.mark.parametrize(("sample", "accession"), [("GSM11", "SAMN00000011"), ("GSM12", None)])
