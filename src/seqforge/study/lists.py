@@ -51,17 +51,6 @@ Points of meaning:
   such as "untreated" or "vehicle (PBS)". The gap na is for a study with no treatment.
 - dose and duration give a value and a unit when one number applies. When none does, such as
   "overnight" or "per side", give the text alone.
-- "text" is the value alone, as short as the source's own words allow: no name of the label, no
-  sentence around it, and nothing that another label holds.
-- assay is the most exact kind the text names, such as single-nucleus RNA-Seq, and not only the
-  library strategy of the record, such as RNA-Seq.
-- cell_type is a kind of cell. Words for how a sample was collected or sequenced, such as whole
-  tissue, name none, and the gap is then na.
-- strain is the named line or background an animal comes from. A mutation or an engineered allele is
-  its genotype and not its strain: when only that is given, the strain is unknown. Name a genotype by
-  its alleles when the text gives them, not by a group's short name or the disease it models.
-- Never work a value out from the species or from what is usual: when no passage gives an animal's
-  sex, its sex is unknown.
 - disease is "healthy" for a sample with no disease and no disease model.
 - development_stage holds only a stage the text names, in the source's own words and with its quote,
   such as "young", "old", "adult" or "L4 larva". Never work one out from an age: a later step does
